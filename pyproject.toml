@@ -1,0 +1,284 @@
+[build-system]
+requires = ["hatchling>=1.21.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pepino"
+version = "0.1.0"
+description = "Professional timesheet generator for creating beautiful PDF activity reports"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Benjamin Hallouin", email = "benjamin.hallouin@gmail.com"},
+]
+maintainers = [
+    {name = "Benjamin Hallouin", email = "benjamin.hallouin@gmail.com"},
+]
+keywords = ["python", "package"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = [
+    "reportlab>=4.2.0",
+]
+
+[project.scripts]
+pepino = "pepino.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "pytest-xdist>=3.6.0",
+    "pytest-mock>=3.14.0",
+    "pytest-asyncio>=0.24.0",
+    "pre-commit>=4.0.0",
+    "commitizen>=3.30.0",
+    "ipython>=8.30.0",
+    "ipdb>=0.13.13",
+]
+docs = [
+    "mkdocs>=1.6.0",
+    "mkdocs-material>=9.5.0",
+    "mkdocstrings[python]>=0.26.0",
+    "mkdocs-gen-files>=0.5.0",
+    "mkdocs-literate-nav>=0.6.1",
+    "mkdocs-section-index>=0.3.9",
+]
+test = [
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "pytest-xdist>=3.6.0",
+    "pytest-mock>=3.14.0",
+    "pytest-asyncio>=0.24.0",
+    "hypothesis>=6.122.0",
+    "faker>=33.0.0",
+]
+security = [
+    "bandit[toml]>=1.8.0",
+    "safety>=3.2.0",
+]
+[project.urls]
+Homepage = "https://github.com/benjaminhallouin/pepino"
+Documentation = "https://benjaminhallouin.github.io/pepino"
+Repository = "https://github.com/benjaminhallouin/pepino"
+Issues = "https://github.com/benjaminhallouin/pepino/issues"
+Changelog = "https://github.com/benjaminhallouin/pepino/releases"
+
+# Hatch configuration
+[tool.hatch.build.targets.wheel]
+packages = ["src/pepino"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]
+
+[tool.hatch.version]
+path = "src/pepino/__init__.py"
+
+# Ruff configuration - Ultra strict
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests"]
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = [
+    "ALL",  # Enable all rules
+]
+ignore = [
+    "D203",    # one-blank-line-before-class (conflicts with D211)
+    "D213",    # multi-line-summary-second-line (conflicts with D212)
+    "ANN101",  # missing-type-self
+    "ANN102",  # missing-type-cls
+    "COM812",  # missing-trailing-comma (conflicts with formatter)
+    "ISC001",  # single-line-implicit-string-concatenation (conflicts with formatter)
+    "FIX002",  # line-contains-todo
+    "TD002",   # missing-todo-author
+    "TD003",   # missing-todo-link
+    "DTZ001",  # datetime without timezone (naive datetime is fine for date-only operations)
+    "DTZ007",  # datetime.strptime without timezone (we only use .date() anyway)
+    "PLR0913", # too many arguments
+    "PLR2004", # magic values in comparisons
+    "INP001",  # implicit namespace package
+]
+fixable = ["ALL"]
+unfixable = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*" = [
+    "S101",    # use of assert
+    "PLR2004", # magic value comparison
+    "ANN201",  # missing return type
+    "D100",    # missing docstring in public module
+    "D103",    # missing docstring in public function
+    "SLF001",  # private member access
+    "DTZ001",  # datetime without timezone (ok for tests)
+    "PT011",   # pytest.raises too broad (ok for tests)
+    "PERF102", # dict.items() usage (ok for tests)
+    "EM101",   # exception with string literal (ok for tests)
+    "TRY003",  # long messages in exceptions (ok for tests)
+]
+"__init__.py" = [
+    "D104",    # missing docstring in public package
+    "F401",    # imported but unused
+]
+"*.ipynb" = [
+    "T201",    # print found
+    "D100",    # missing module docstring
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.isort]
+known-first-party = ["pepino"]
+required-imports = ["from __future__ import annotations"]
+
+[tool.ruff.lint.flake8-type-checking]
+strict = true
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+docstring-code-format = true
+docstring-code-line-length = 88
+
+# MyPy configuration - Ultra strict
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+strict_concatenate = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+disallow_any_generics = true
+disallow_any_unimported = false
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+no_implicit_optional = true
+no_implicit_reexport = true
+local_partial_types = true
+enable_error_code = [
+    "ignore-without-code",
+    "redundant-expr",
+    "truthy-bool",
+]
+plugins = []
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+disallow_untyped_calls = false
+
+[[tool.mypy.overrides]]
+module = "reportlab.*"
+ignore_missing_imports = true
+
+# Pytest configuration
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--cov=pepino",
+    "--cov-report=term-missing:skip-covered",
+    "--cov-report=html",
+    "--cov-report=xml",
+    "--cov-branch",
+    "--cov-fail-under=90",
+    "-ra",
+    "--tb=short",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+]
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+parallel = true
+omit = [
+    "*/tests/*",
+    "*/__pycache__/*",
+    "*/.venv/*",
+]
+
+[tool.coverage.report]
+precision = 2
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]
+
+[tool.coverage.html]
+directory = "htmlcov"
+
+# Commitizen configuration
+[tool.commitizen]
+name = "cz_conventional_commits"
+version = "0.1.0"
+version_files = [
+    "src/pepino/__init__.py:__version__",
+    "pyproject.toml:version"
+]
+tag_format = "v$version"
+update_changelog_on_bump = true
+major_version_zero = true
+
+# Bandit configuration
+[tool.bandit]
+skips = ["B101"]
+exclude_dirs = ["tests", ".venv"]
+
+# Black compatibility (if needed)
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+include = '\.pyi?$'
